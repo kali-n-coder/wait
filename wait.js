@@ -5,6 +5,8 @@ const elements = {
   empty: document.querySelector("#emptyMessage"),
   search: document.querySelector("#searchInput"),
   category: document.querySelector("#categorySelect"),
+  sort: document.querySelector("#sortSelect"),
+  refreshBtn: document.querySelector("#refreshBtn"),
   connection: document.querySelector("#connectionLabel"),
   updated: document.querySelector("#updatedLabel"),
   count: document.querySelector("#countValue"),
@@ -14,6 +16,7 @@ const elements = {
 
 let allItems = [];
 let config = null;
+const MAX_WAIT = 90; // バー100%の基準(分)
 
 function waitTone(minutes) {
   if (minutes <= 5) return "quiet";
@@ -88,8 +91,17 @@ function normalizeItems(data) {
       ticket_status: item.ticket_status || "なし",
       capacity_status: item.capacity_status || "通常",
       updated_at: item.updated_at || null,
-    }))
-    .sort((a, b) => a.current_wait_minutes - b.current_wait_minutes || a.exhibition_id - b.exhibition_id);
+    }));
+}
+
+function sortedItems(items) {
+  const mode = elements.sort?.value || "wait_asc";
+  return [...items].sort((a, b) => {
+    if (mode === "wait_asc")  return a.current_wait_minutes - b.current_wait_minutes || a.exhibition_id - b.exhibition_id;
+    if (mode === "wait_desc") return b.current_wait_minutes - a.current_wait_minutes || a.exhibition_id - b.exhibition_id;
+    if (mode === "name_asc")  return a.exhibition_name.localeCompare(b.exhibition_name, "ja");
+    return 0;
+  });
 }
 
 function updateCategories(items) {
@@ -118,15 +130,17 @@ function filteredItems() {
 }
 
 function render() {
-  const items = filteredItems();
+  const items = sortedItems(filteredItems());
   elements.list.innerHTML = items
     .map((item) => {
       const tone = waitTone(item.current_wait_minutes);
+      const barWidth = Math.min(100, Math.round((item.current_wait_minutes / MAX_WAIT) * 100));
       return `
         <article class="wait-card tone-${tone}">
           <div>
             <h2>${escapeText(item.exhibition_name)}</h2>
             <p class="location">${escapeText(item.location_name)} / ${escapeText(item.category)}</p>
+            <div class="wait-bar-wrap"><div class="wait-bar" style="width:${barWidth}%"></div></div>
           </div>
           <div class="wait-value">
             <strong>${item.current_wait_minutes}<small>分</small></strong>
@@ -169,6 +183,13 @@ async function refresh() {
 
 elements.search.addEventListener("input", render);
 elements.category.addEventListener("change", render);
+elements.sort?.addEventListener("change", render);
+elements.refreshBtn?.addEventListener("click", () => {
+  elements.refreshBtn.textContent = "↻ 更新中...";
+  refresh().finally(() => {
+    elements.refreshBtn.textContent = "↻ 今すぐ更新";
+  });
+});
 
 void refresh();
 window.setInterval(refresh, REFRESH_MS);

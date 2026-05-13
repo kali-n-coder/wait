@@ -17,7 +17,8 @@
         <div class="status-card">
           <span id="connectionLabel">読み込み中</span>
           <strong id="updatedLabel">--:--</strong>
-          <small>30秒ごとに更新</small>
+          <small>30秒ごとに自動更新</small>
+          <button id="refreshBtn" class="refresh-btn" aria-label="今すぐ更新">↻ 今すぐ更新</button>
         </div>
       </header>
 
@@ -32,6 +33,14 @@
             <option value="">すべて</option>
           </select>
         </label>
+        <label>
+          <span>並び替え</span>
+          <select id="sortSelect">
+            <option value="wait_asc">待ち時間が少ない順</option>
+            <option value="wait_desc">待ち時間が多い順</option>
+            <option value="name_asc">企画名順</option>
+          </select>
+        </label>
       </section>
 
       <section class="summary-grid" aria-label="概要">
@@ -39,12 +48,12 @@
           <span>企画数</span>
           <strong id="countValue">0</strong>
         </article>
-        <article>
-          <span>空いている</span>
+        <article class="summary-quiet">
+          <span>🟢 空いている</span>
           <strong id="quietValue">0</strong>
         </article>
-        <article>
-          <span>最長待ち</span>
+        <article class="summary-max">
+          <span>⏱ 最長待ち</span>
           <strong id="maxValue">0分</strong>
         </article>
       </section>

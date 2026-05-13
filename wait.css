@@ -9,6 +9,18 @@
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
+  --clr-quiet: #047857;
+  --clr-quiet-bg: #dff7eb;
+  --clr-normal: #8a5a00;
+  --clr-normal-bg: #fff1c7;
+  --clr-busy: #b42318;
+  --clr-busy-bg: #ffe1df;
+  --clr-full: #7a271a;
+  --clr-full-bg: #ffd6ce;
+  --bar-quiet: #34d399;
+  --bar-normal: #fbbf24;
+  --bar-busy: #f87171;
+  --bar-full: #ef4444;
 }
 
 * {
@@ -26,9 +38,10 @@ body {
 .app-shell {
   width: min(100%, 980px);
   margin: 0 auto;
-  padding: 22px 16px 40px;
+  padding: 22px 16px 60px;
 }
 
+/* ===== HERO ===== */
 .hero {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -60,13 +73,16 @@ h1 {
 }
 
 .status-card {
-  min-width: 130px;
+  min-width: 140px;
   padding: 14px 16px;
   border: 1px solid rgba(142, 154, 174, 0.22);
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.8);
   box-shadow: 0 16px 42px rgba(48, 62, 87, 0.09);
   backdrop-filter: blur(16px);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .status-card span,
@@ -85,9 +101,32 @@ h1 {
   font-size: 1.25rem;
 }
 
+.refresh-btn {
+  margin-top: 8px;
+  padding: 7px 12px;
+  border: 1px solid rgba(92, 141, 255, 0.35);
+  border-radius: 10px;
+  background: rgba(92, 141, 255, 0.08);
+  color: #3b5bdb;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.refresh-btn:hover {
+  background: rgba(92, 141, 255, 0.18);
+}
+
+.refresh-btn:active {
+  transform: scale(0.96);
+}
+
+/* ===== CONTROLS ===== */
 .controls {
   display: grid;
-  grid-template-columns: 1fr minmax(132px, 0.34fr);
+  grid-template-columns: 1fr minmax(120px, 0.34fr) minmax(150px, 0.38fr);
   gap: 10px;
   margin: 10px 0 14px;
 }
@@ -113,8 +152,16 @@ select {
   outline: none;
   padding: 0 14px;
   box-shadow: 0 10px 26px rgba(42, 54, 75, 0.06);
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
+input:focus,
+select:focus {
+  border-color: rgba(92, 141, 255, 0.5);
+  box-shadow: 0 0 0 3px rgba(92, 141, 255, 0.12);
+}
+
+/* ===== SUMMARY ===== */
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -127,6 +174,19 @@ select {
   border-radius: 18px;
   background: #fff;
   box-shadow: 0 12px 30px rgba(52, 64, 84, 0.06);
+  transition: transform 0.15s;
+}
+
+.summary-grid article:hover {
+  transform: translateY(-2px);
+}
+
+.summary-quiet {
+  border-top: 3px solid var(--bar-quiet);
+}
+
+.summary-max {
+  border-top: 3px solid var(--bar-busy);
 }
 
 .summary-grid strong {
@@ -135,6 +195,7 @@ select {
   font-size: 1.45rem;
 }
 
+/* ===== WAIT CARDS ===== */
 .wait-list {
   display: grid;
   gap: 12px;
@@ -144,11 +205,41 @@ select {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 14px;
-  padding: 18px;
+  padding: 18px 18px 18px 22px;
   border: 1px solid rgba(129, 140, 159, 0.18);
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 14px 36px rgba(52, 64, 84, 0.08);
+  position: relative;
+  overflow: hidden;
+  animation: fadeUp 0.3s ease both;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.wait-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 48px rgba(52, 64, 84, 0.12);
+}
+
+/* 左側カラーライン */
+.wait-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  border-radius: 22px 0 0 22px;
+}
+
+.tone-quiet::before  { background: var(--bar-quiet); }
+.tone-normal::before { background: var(--bar-normal); }
+.tone-busy::before   { background: var(--bar-busy); }
+.tone-full::before   { background: var(--bar-full); }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .wait-card h2 {
@@ -163,51 +254,69 @@ select {
   font-size: 0.9rem;
 }
 
+/* ===== 待ち時間バー ===== */
+.wait-bar-wrap {
+  margin-top: 10px;
+  height: 6px;
+  border-radius: 999px;
+  background: #eef2f8;
+  overflow: hidden;
+}
+
+.wait-bar {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+
+.tone-quiet  .wait-bar { background: var(--bar-quiet); }
+.tone-normal .wait-bar { background: var(--bar-normal); }
+.tone-busy   .wait-bar { background: var(--bar-busy); }
+.tone-full   .wait-bar { background: var(--bar-full); }
+
+/* ===== 待ち時間値 ===== */
 .wait-value {
-  min-width: 74px;
+  min-width: 80px;
   text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-start;
 }
 
 .wait-value strong {
   display: block;
-  font-size: 1.8rem;
+  font-size: 2rem;
   line-height: 1;
+}
+
+.wait-value small {
+  font-size: 1rem;
+  font-weight: 400;
+  opacity: 0.7;
 }
 
 .wait-value span {
   display: inline-flex;
   margin-top: 7px;
-  padding: 5px 9px;
+  padding: 5px 10px;
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 800;
+  white-space: nowrap;
 }
 
-.tone-quiet .wait-value span {
-  color: #047857;
-  background: #dff7eb;
-}
+.tone-quiet  .wait-value span { color: var(--clr-quiet);  background: var(--clr-quiet-bg); }
+.tone-normal .wait-value span { color: var(--clr-normal); background: var(--clr-normal-bg); }
+.tone-busy   .wait-value span { color: var(--clr-busy);   background: var(--clr-busy-bg); }
+.tone-full   .wait-value span { color: var(--clr-full);   background: var(--clr-full-bg); }
 
-.tone-normal .wait-value span {
-  color: #8a5a00;
-  background: #fff1c7;
-}
-
-.tone-busy .wait-value span {
-  color: #b42318;
-  background: #ffe1df;
-}
-
-.tone-full .wait-value span {
-  color: #7a271a;
-  background: #ffd6ce;
-}
-
+/* ===== メタ情報 ===== */
 .wait-meta {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
   margin-top: 4px;
 }
 
@@ -215,6 +324,11 @@ select {
   padding: 10px 12px;
   border-radius: 14px;
   background: #f7f9fc;
+  transition: background 0.15s;
+}
+
+.wait-meta div:hover {
+  background: #eef2f8;
 }
 
 .wait-meta strong {
@@ -229,11 +343,19 @@ select {
   text-align: center;
 }
 
-@media (max-width: 640px) {
+/* ===== レスポンシブ ===== */
+@media (max-width: 700px) {
   .hero,
-  .controls,
   .summary-grid {
     grid-template-columns: 1fr;
+  }
+
+  .controls {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .controls label:first-child {
+    grid-column: 1 / -1;
   }
 
   .hero {
@@ -250,9 +372,19 @@ select {
 
   .wait-value {
     text-align: left;
+    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
   }
 
   .wait-meta {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 400px) {
+  .wait-meta {
+    grid-template-columns: 1fr 1fr;
   }
 }
